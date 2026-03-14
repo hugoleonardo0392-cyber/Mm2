@@ -1,0 +1,247 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Porra caralho",
+   LoadingTitle = "Carregando...",
+   LoadingSubtitle = "Murder Mystery 2",
+   ConfigurationSaving = {Enabled = false}
+})
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+local ESPTab = Window:CreateTab("ESP",4483362458)
+local CombatTab = Window:CreateTab("Combate",4483362458)
+local PlayerTab = Window:CreateTab("Player",4483362458)
+local UtilTab = Window:CreateTab("Utilidades",4483362458)
+
+local ESP = false
+local MurderESP = false
+local AutoGun = false
+local Noclip = false
+local Fly = false
+
+function IsMurder(p)
+if p.Backpack:FindFirstChild("Knife") or (p.Character and p.Character:FindFirstChild("Knife")) then
+return true
+end
+end
+
+function IsSheriff(p)
+if p.Backpack:FindFirstChild("Gun") or (p.Character and p.Character:FindFirstChild("Gun")) then
+return true
+end
+end
+
+function UpdateESP()
+
+for _,v in pairs(Players:GetPlayers()) do
+if v ~= LocalPlayer and v.Character then
+
+local h = v.Character:FindFirstChild("Highlight")
+
+if not h then
+h = Instance.new("Highlight")
+h.Parent = v.Character
+end
+
+if IsMurder(v) then
+h.FillColor = Color3.fromRGB(255,0,0)
+
+elseif IsSheriff(v) then
+h.FillColor = Color3.fromRGB(0,0,255)
+
+else
+h.FillColor = Color3.fromRGB(0,255,0)
+end
+
+end
+end
+
+end
+
+ESPTab:CreateToggle({
+Name = "ESP Completo",
+CurrentValue = false,
+Callback = function(v)
+
+ESP = v
+
+while ESP do
+UpdateESP()
+task.wait(1)
+end
+
+end
+})
+
+ESPTab:CreateToggle({
+Name = "ESP Apenas Murder",
+CurrentValue = false,
+Callback = function(v)
+
+MurderESP = v
+
+while MurderESP do
+
+for _,p in pairs(Players:GetPlayers()) do
+if IsMurder(p) and p.Character then
+
+local h = Instance.new("Highlight")
+h.Parent = p.Character
+h.FillColor = Color3.fromRGB(255,0,0)
+
+end
+end
+
+task.wait(1)
+
+end
+
+end
+})
+
+CombatTab:CreateToggle({
+Name = "Auto pegar arma",
+CurrentValue = false,
+Callback = function(v)
+
+AutoGun = v
+
+while AutoGun do
+task.wait(0.1)
+
+local gun = workspace:FindFirstChild("GunDrop")
+
+if gun and LocalPlayer.Character then
+
+local pos = LocalPlayer.Character.HumanoidRootPart.CFrame
+
+LocalPlayer.Character.HumanoidRootPart.CFrame = gun.CFrame
+task.wait(0.15)
+
+LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+
+end
+
+end
+
+end
+})
+
+CombatTab:CreateButton({
+Name = "Kill ALL (Murder)",
+Callback = function()
+
+if not IsMurder(LocalPlayer) then return end
+
+for _,v in pairs(Players:GetPlayers()) do
+if v ~= LocalPlayer and v.Character then
+
+for i = 1,8 do
+LocalPlayer.Character.HumanoidRootPart.CFrame =
+v.Character.HumanoidRootPart.CFrame
+task.wait(0.05)
+end
+
+end
+end
+
+end
+})
+
+CombatTab:CreateButton({
+Name = "Teleport no Murder",
+Callback = function()
+
+for _,v in pairs(Players:GetPlayers()) do
+if IsMurder(v) and v.Character then
+
+LocalPlayer.Character.HumanoidRootPart.CFrame =
+v.Character.HumanoidRootPart.CFrame
+
+end
+end
+
+end
+})
+
+PlayerTab:CreateSlider({
+Name = "Speed",
+Range = {16,200},
+Increment = 1,
+CurrentValue = 16,
+Callback = function(v)
+
+if LocalPlayer.Character then
+LocalPlayer.Character.Humanoid.WalkSpeed = v
+end
+
+end
+})
+
+PlayerTab:CreateSlider({
+Name = "Super Jump",
+Range = {50,250},
+Increment = 5,
+CurrentValue = 50,
+Callback = function(v)
+
+if LocalPlayer.Character then
+LocalPlayer.Character.Humanoid.JumpPower = v
+end
+
+end
+})
+
+PlayerTab:CreateToggle({
+Name = "NoClip",
+CurrentValue = false,
+Callback = function(v)
+
+Noclip = v
+
+RunService.Stepped:Connect(function()
+if Noclip and LocalPlayer.Character then
+for _,p in pairs(LocalPlayer.Character:GetDescendants()) do
+if p:IsA("BasePart") then
+p.CanCollide = false
+end
+end
+end
+end)
+
+end
+})
+
+UtilTab:CreateButton({
+Name = "Teleport GunDrop",
+Callback = function()
+
+local gun = workspace:FindFirstChild("GunDrop")
+
+if gun and LocalPlayer.Character then
+LocalPlayer.Character.HumanoidRootPart.CFrame = gun.CFrame
+end
+
+end
+})
+
+UtilTab:CreateButton({
+Name = "Reset Personagem",
+Callback = function()
+
+LocalPlayer.Character.Humanoid.Health = 0
+
+end
+})
+
+UtilTab:CreateButton({
+Name = "Rejoin Server",
+Callback = function()
+
+game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+
+end
+})
